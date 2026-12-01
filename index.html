@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+    <meta charset="UTF-8">
+    <!-- Güvenlik: yalnızca bilinen kaynaklardan script, <object>/<base> kapalı, formlar yalnızca kendi sitemize -->
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://ayetinvakti.github.io https://www.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <!-- Güvenlik: sayfa başka bir sitenin içine (iframe) gömülürse kendini en üste taşır (clickjacking koruması) -->
+    <script>(function(){try{if(window.top===window.self)return;void window.top.location.origin;}catch(e){document.documentElement.style.display='none';try{window.top.location.replace(location.href);}catch(x){}}})();</script>
+
     
     <script src="https://ayetinvakti.github.io/finish.js?v=4"></script>
     <script src="https://ayetinvakti.github.io/menu.js" defer></script>
@@ -8,7 +14,6 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
 
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0b1120">
 
@@ -397,8 +402,22 @@ const CATS=["quran","dua","sadaka","ahlak","irade"];
 const AYAH=["73:4","40:60","2:261","3:134","79:40"];
 const NAME=(it)=>it[LG==='en'?3:LG==='ar'?4:2];
 
+// Güvenlik: kayıtlı veri (localStorage) ekrana basılmadan önce biçimi doğrulanır; bozuk/zararlı kayıtlar atılır
+function cleanState(o){
+  const ok=/^[\w.:-]{1,60}$/, out={days:{},cust:[]};
+  if(!o||typeof o.days!=='object'||o.days===null||Array.isArray(o.days))return out;
+  Object.keys(o.days).forEach(d=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!Array.isArray(o.days[d]))return;
+    const a=o.days[d].filter(x=>typeof x==='string'&&ok.test(x)).slice(0,500);
+    if(a.length)out.days[d]=a;
+  });
+  if(Array.isArray(o.cust))o.cust.slice(0,200).forEach(c=>{
+    if(c&&typeof c.id==='string'&&ok.test(c.id)&&CATS.includes(c.cat)&&typeof c.n==='string')out.cust.push({id:c.id,cat:c.cat,n:c.n.slice(0,60)});
+  });
+  return out;
+}
 let S={days:{},cust:[]};
-try{const o=JSON.parse(localStorage.getItem('amel_v1')||'null');if(o&&o.days)S={days:o.days,cust:o.cust||[]};}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('amel_v1')||'null');if(o&&o.days)S=cleanState(o);}catch(e){}
 function save(){try{localStorage.setItem('amel_v1',JSON.stringify(S));}catch(e){}}
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -760,7 +779,7 @@ async function loadAyah(){
     }
 
 function reloadS(){
-  try{const o=JSON.parse(localStorage.getItem('amel_v1')||'null');if(o&&o.days)S={days:o.days,cust:o.cust||[]};}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem('amel_v1')||'null');if(o&&o.days)S=cleanState(o);}catch(e){}
   render();
 }
 // Kur'an oku sayfasından dönünce otomatik işaretler görünsün
