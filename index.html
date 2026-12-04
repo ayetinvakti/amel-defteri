@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <!-- Güvenlik: yalnızca bilinen kaynaklardan script, <object>/<base> kapalı, formlar yalnızca kendi sitemize -->
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://ayetinvakti.github.io https://www.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://ayetinvakti.github.io https://www.gstatic.com https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://ayetinvakti.github.io https://fonts.googleapis.com; img-src 'self' data: https://ayetinvakti.github.io; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://api.alquran.cloud https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <!-- Güvenlik: sayfa başka bir sitenin içine (iframe) gömülürse kendini en üste taşır (clickjacking koruması) -->
     <script>(function(){try{if(window.top===window.self)return;void window.top.location.origin;}catch(e){document.documentElement.style.display='none';try{window.top.location.replace(location.href);}catch(x){}}})();</script>
 
